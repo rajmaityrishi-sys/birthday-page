@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Happy Birthday - Ultimate Anime Infinity Void</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600;800&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:Poppins,sans-serif;}
+html, body {height:100%;}
+
+body{
+  min-height:100vh;
+  background:pink;
+  overflow-y:auto; /* allow vertical scrolling */
+  color:white;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  padding:2rem;
+}
+
+.card{
+  position:relative;
+  background:rgba(255,255,255,0.1);
+  padding:2rem;
+  border-radius:2rem;
+  max-width:350px;
+  box-shadow:0 20px 40px rgba(0,0,0,.3);
+  z-index:10;
+  margin-bottom:3rem;
+}
+
+h1{font-size:2rem;font-weight:800;margin:.5rem 0;text-align:center;}
+p{font-size:1rem;line-height:1.5;text-align:center;}
+button{
+  background:white;color:#ff4b7d;border:none;
+  padding:.7rem 1.8rem;border-radius:2rem;
+  cursor:pointer;font-weight:600;margin:0.5rem;
+  box-shadow:0 10px 20px rgba(0,0,0,.25);
+}
+button:hover{transform:scale(1.05);}
+
+.cake{width:120px;height:150px;position:relative;margin:0 auto 1rem;}
+.plate{position:absolute;bottom:0;width:140px;height:15px;background:#eee;border-radius:50%;left:-10px;}
+.layer{position:absolute;left:0;right:0;margin:auto;border-radius:1rem;}
+.bottom{bottom:15px;height:40px;background:#ffb703;}
+.middle{bottom:55px;height:35px;background:#fb8500;}
+.top{bottom:90px;height:30px;background:#ff006e;}
+.icing{position:absolute;bottom:90px;width:120px;height:15px;background:white;}
+.candle{position:absolute;bottom:105px;left:50%;transform:translateX(-50%);width:10px;height:30px;background:repeating-linear-gradient(45deg,red,red 4px,white 4px,white 8px);}
+.flame{position:absolute;top:-12px;left:50%;transform:translateX(-50%);width:12px;height:15px;background:radial-gradient(circle,#ffd166,#ff7b00);border-radius:50%;animation:flicker .4s infinite alternate;}
+@keyframes flicker{to{transform:translateX(-50%) scale(1.2);}}
+
+.balloon{position:absolute;bottom:-120px;width:50px;height:70px;border-radius:50%;animation:floatUp 12s linear infinite;}
+@keyframes floatUp{to{transform:translateY(-120vh);}}
+
+.confetti{position:absolute;width:8px;height:8px;top:-20px;animation:fall linear forwards;}
+@keyframes fall{to{transform:translateY(110vh) rotate(720deg);}}
+
+/* BANKAI */
+.bankai-overlay{
+  position:fixed;inset:0;z-index:50;
+  background:radial-gradient(circle at center, rgba(255,0,0,.25), rgba(0,0,0,.9));
+  display:flex;align-items:center;justify-content:center;
+  pointer-events:none;opacity:0;transition:.4s;
+}
+.bankai-overlay.active{opacity:1;}
+.bankai-text{
+  font-size:4rem;font-weight:900;color:white;
+  text-shadow:0 0 20px crimson,0 0 60px red,0 0 120px black;
+  animation:bankaiPulse .8s infinite alternate;
+}
+@keyframes bankaiPulse{from{transform:scale(1);}to{transform:scale(1.2);}}
+
+/* DOMAIN EXPANSION */
+.domain-overlay{
+  position:fixed;inset:0;z-index:100;opacity:1;display:flex;align-items:center;justify-content:center;
+  pointer-events:none;overflow:hidden;
+}
+.domain-text{
+  font-size:0;font-weight:900;color:white;text-align:center;
+  text-shadow:0 0 30px white,0 0 60px cyan,0 0 90px #00ffff;
+  animation:popText 2s forwards 5s;
+}
+@keyframes popText{from{font-size:0;}to{font-size:3rem;}}
+
+canvas{position:fixed;top:0;left:0;z-index:5;width:100%;height:100%;}
+
+@media(max-width:700px){
+  .card{top:5%;left:50%;transform:translateX(-50%);max-width:90%;}
+  h1{font-size:1.6rem;}
+  .bankai-text{font-size:3rem;}
+  .domain-text{font-size:2rem;}
+}
+</style>
+</head>
+<body>
+<canvas id="domainCanvas"></canvas>
+<audio id="bgm" loop><source src="parano.mp3" type="audio/mpeg"></audio>
+
+<div class="card">
+  <div class="cake">
+    <div class="plate"></div>
+    <div class="layer bottom"></div>
+    <div class="layer middle"></div>
+    <div class="layer top"></div>
+    <div class="icing"></div>
+    <div class="candle"><div class="flame"></div></div>
+  </div>
+  <h1>🎉 Happy Birthday Rupu the gym boy! 🎂</h1>
+  <p>May you have an unforgettable and gawk gawk celebration! 🎈</p>
+  <button onclick="showWish()">🎁 Surprise</button><br>
+  <button onclick="toggleMusic()">🔊 Play / Pause Music</button><br>
+  <button onclick="activateBankai()">⚔️ BANKAI</button><br>
+  <button onclick="activateDomain()">💠 Domain Expansion</button>
+  <div id="secret" style="display:none;margin-top:1rem;font-size:1.2rem;">🥳 Have a legendary birthday! 🎂🎉</div>
+</div>
+
+<div class="bankai-overlay" id="bankaiOverlay">
+  <div class="bankai-text">BANKAI</div>
+</div>
+<div class="domain-overlay" id="domainOverlay">
+  <div class="domain-text" id="domainText">Happy Birthday!</div>
+</div>
+
+<script>
+const music=document.getElementById("bgm");
+
+/* SURPRISE */
+function showWish(){
+  document.getElementById("secret").style.display="block";
+  launchConfetti();
+}
+
+/* MUSIC */
+function toggleMusic(){music.paused?music.play():music.pause();}
+
+/* BALLOONS */
+setInterval(()=>{
+  const b=document.createElement("div");
+  b.className="balloon";
+  b.style.left=Math.random()*100+"vw";
+  b.style.background=`hsl(${Math.random()*360},80%,60%)`;
+  document.body.appendChild(b);
+  setTimeout(()=>b.remove(),15000);
+},1200);
+
+/* CONFETTI */
+function launchConfetti(){
+  for(let i=0;i<80;i++){
+    const c=document.createElement("div");
+    c.className="confetti";
+    c.style.left=Math.random()*100+"vw";
+    c.style.background=`hsl(${Math.random()*360},90%,60%)`;
+    c.style.animationDuration=2+Math.random()*3+"s";
+    document.body.appendChild(c);
+    setTimeout(()=>c.remove(),5000);
+  }
+}
+
+/* VOICE GREETING */
+function speakGreeting(){
+  const msg=new SpeechSynthesisUtterance("Happy Birthday! Have an amazing day!");
+  speechSynthesis.speak(msg);
+}
+document.addEventListener("click",()=>{
+  music.play().catch(()=>{});
+  speakGreeting();
+},{once:true});
+
+/* BANKAI */
+function activateBankai(){
+  const overlay=document.getElementById("bankaiOverlay");
+  overlay.classList.add("active");
+  setTimeout(()=>overlay.classList.remove("active"),3500);
+  if('speechSynthesis' in window){
+    const msg=new SpeechSynthesisUtterance("BANKAI!");
+    msg.rate=0.8; msg.pitch=0.6; msg.volume=1;
+    window.speechSynthesis.cancel(); window.speechSynthesis.speak(msg);
+  }
+}
+
+/* DOMAIN EXPANSION */
+const canvas=document.getElementById("domainCanvas");
+const ctx=canvas.getContext("2d");
+let stars=[],clouds=[],rings=[],W,H,shake=0;
+function resizeCanvas(){W=canvas.width=window.innerWidth;H=canvas.height=window.innerHeight;}
+window.addEventListener("resize",resizeCanvas);
+resizeCanvas();
+
+class Star{constructor(){this.x=Math.random()*W-W/2;this.y=Math.random()*H-H/2;this.z=Math.random()*W;this.pz=this.z;}
+update(){this.z-=10;if(this.z<1){this.z=W;this.x=Math.random()*W-W/2;this.y=Math.random()*H-H/2;this.pz=this.z;}}
+show(){let sx=(this.x/this.z)*W/2+W/2+Math.random()*shake;let sy=(this.y/this.z)*H/2+H/2+Math.random()*shake;let r=(W/2)/this.z;let px=(this.x/this.pz)*W/2+W/2;let py=(this.y/this.pz)*H/2+H/2;this.pz=this.z;ctx.beginPath();ctx.strokeStyle=`rgba(255,255,255,${0.7})`;ctx.lineWidth=r*2;ctx.moveTo(px,py);ctx.lineTo(sx,sy);ctx.shadowBlur=8;ctx.shadowColor="white";ctx.stroke();}}
+
+class Cloud{constructor(){this.x=Math.random()*W;this.y=Math.random()*H;this.radius=100+Math.random()*200;this.alpha=Math.random()*0.3;}
+show(){ctx.beginPath();let grd=ctx.createRadialGradient(this.x,this.y,0,this.x,this.y,this.radius);grd.addColorStop(0,`rgba(100,100,255,${this.alpha})`);grd.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=grd;ctx.arc(this.x,this.y,this.radius,0,Math.PI*2);ctx.fill();}}
+
+class Ring{constructor(){this.radius=Math.random()*300+100;this.angle=Math.random()*Math.PI*2;this.speed=(Math.random()*0.01+0.002)*((Math.random()<0.5)?1:-1);this.color=`hsl(${Math.random()*360},80%,70%)`;}
+update(){this.angle+=this.speed;}
+show(){ctx.beginPath();ctx.strokeStyle=this.color;ctx.globalAlpha=0.8;ctx.lineWidth=4;ctx.shadowBlur=12;ctx.shadowColor=this.color;ctx.arc(W/2,H/2,this.radius,this.angle,this.angle+Math.PI/8);ctx.stroke();ctx.globalAlpha=1;}}
+
+function initParticles(){stars=[];for(let i=0;i<600;i++) stars.push(new Star());}
+function initClouds(){clouds=[];for(let i=0;i<8;i++) clouds.push(new Cloud());}
+function initRings(){rings=[];for(let i=0;i<15;i++) rings.push(new Ring());}
+initParticles();initClouds();initRings();
+
+function animateDomain(){
+  const overlay=document.getElementById("domainOverlay");
+  overlay.classList.add("active");
+  overlay.style.background="rgba(0,0,0,0)";
+  document.getElementById("domainText").style.fontSize="0";
+
+  if('speechSynthesis' in window){
+    const msg=new SpeechSynthesisUtterance("Domain Expansion: Infinite Void!");
+    msg.rate=0.8;msg.pitch=0.5;msg.volume=1;
+    window.speechSynthesis.cancel();window.speechSynthesis.speak(msg);
+  }
+
+  let duration=0;
+  function draw(){
+    ctx.fillStyle="rgba(0,0,0,0.15)";
+    ctx.fillRect(0,0,W,H);
+    shake=Math.sin(duration/3)*15;
+    ctx.save();ctx.translate(W/2,H/2);
+    clouds.forEach(c=>c.show());
+    rings.forEach(r=>{r.update();r.show();});
+    stars.forEach(s=>{s.update();s.show();});
+    ctx.restore();
+    duration++;
+    if(duration<3000) requestAnimationFrame(draw); // longer animation
+    else{
+      overlay.style.background="rgba(0,0,0,0.85)";
+      document.getElementById("domainText").style.fontSize="3rem";
+      setTimeout(()=>overlay.classList.remove("active"),4000);
+    }
+  }
+  draw();
+}
+
+function activateDomain(){animateDomain();}
+</script>
+</body>
+</html>
+
+
